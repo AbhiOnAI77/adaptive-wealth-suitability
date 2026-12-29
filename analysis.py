@@ -31,12 +31,13 @@ Outputs:
 from __future__ import annotations
 
 import os
+import tempfile
 import time
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-# Ensure matplotlib has a writable config dir in sandboxed / CI environments
-os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib_cache")
+# Ensure matplotlib has a writable, cross-platform config dir in sandboxed / CI environments
+os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "matplotlib_cache"))
 
 import numpy as np
 import pandas as pd
@@ -56,7 +57,7 @@ from src.client_market_sim import (
 )
 from src.memory import CusumGatedMemory, MemoryEntry, build_memories
 from src.metrics import compute_cfo_unit_economics, rolling_mean
-from src.onboarding_pomdp import OnboardingAction, OnboardingPOMDP, run_onboarding_benchmark
+from src.onboarding_pomdp import OnboardingPOMDP, run_onboarding_benchmark
 from src.suitability_agent import BayesianSuitabilityAgent
 from src.visualizations import (
     plot_belief_convergence,

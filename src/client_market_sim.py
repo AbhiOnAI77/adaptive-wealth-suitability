@@ -68,8 +68,8 @@ class MandateState:
     @property
     def effective_max_risk_tier(self) -> int:
         """
-        Short liquidity horizon (<3y) caps suitable equity exposure at Balanced (tier 2)
-        or one notch below stated risk appetite, matching FINRA Reg BI suitability rules.
+        Short liquidity horizon (<3y) caps suitable equity exposure at Conservative Income
+        (tier 1, 40/60) regardless of stated risk appetite, reflecting FINRA Reg BI suitability limits.
         """
         if self.short_horizon == 1:
             return min(self.risk_tier, 1)

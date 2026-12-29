@@ -76,6 +76,8 @@ Across all 417 real market weeks (with behavioral risk-aversion shifts anchored 
 | Hybrid (ACT-R) | 70.5 | 108.4 | 195.9 | 138.8 | 16.44% | 12.40% | 0.0 |
 | **CUSUM-Gated Bayesian** | 62.1 | **94.8** | **61.6** | **70.7** | 5.39% | 4.67% | 2.6 |
 
+*Online CUSUM median drift detection lag: **8.0 weeks** after the 2020 COVID shock and **17.0 weeks** after the 2022 rate-hike selloff.*
+
 ![Paired Memory Architecture Showdown](figures/fig3_memory_showdown.png)
 
 ![Real 2020/2022 Market Drawdowns and CUSUM Drift Recovery](figures/fig5_drift_recovery.png)
@@ -124,7 +126,13 @@ python3 scripts/fetch_etf_data.py
 
 ---
 
+## Simulation Scope & Assumptions
+* **Real Market Inputs:** All 417 weekly ETF returns (`VTI`, `VXUS`, `BND`, `MUB`, `BIL`), `^VIX` levels, portfolio volatilities, and 2020/2022 drawdowns are computed from real historical Yahoo Finance market data (`2018-01-08` to `2025-12-29`).
+* **Parametric Client Simulator:** Because real client-level onboarding questionnaires and panic-sell telemetry are proprietary, the 1,000-client onboarding cohort and 120-client drift trajectories are generated via an explicit parametric psychometric/behavioral simulator with paired random seeds so every policy and memory architecture is compared on identical realizations.
+
+---
+
 ## Tech Stack & Domain Knowledge
 * **Quantitative Wealth & Compliance:** Mean-Variance / CRRA Utility, Tax-Equivalent Municipal Yield (`BND` vs. `MUB`), IPS Suitability Modeling, FINRA Reg BI / MiFID II Governance, Real ETF Stress Regimes (2020 COVID & 2022 Rate Selloff).
 * **Probabilistic AI & Statistical Control:** Exact Bayesian Inference, Information Theory (Shannon Entropy, EIG, EVSI), POMDP Optimal Stopping, Thompson Sampling, ACT-R Cognitive Memory, Page's Log-Likelihood-Ratio CUSUM Change-Point Detection.
-* **Implementation:** Pure Python 3.12, NumPy, SciPy, Pandas, Matplotlib, `yfinance` (for offline data bundling). Zero opaque black-box frameworks.
+* **Implementation:** Pure Python 3.10+, NumPy, Pandas, Matplotlib, and `yfinance` (optional data-refresh script). Zero opaque black-box ML frameworks.

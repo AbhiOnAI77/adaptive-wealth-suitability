@@ -7,9 +7,14 @@ Drift Engine. Runs 100% offline against the bundled real ETF dataset.
 
 from __future__ import annotations
 
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+
+os.environ.setdefault("MPLBACKEND", "Agg")
+os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "matplotlib_cache"))
 
 import numpy as np
 
@@ -26,7 +31,7 @@ from src.client_market_sim import (
     sample_client_cohort,
     suitability_breach,
 )
-from src.memory import CusumGatedMemory, MemoryEntry, build_memories
+from src.memory import MemoryEntry, build_memories
 from src.metrics import OnlineCusumMonitor, compute_cfo_unit_economics, compute_srr
 from src.onboarding_pomdp import OnboardingPOMDP, run_onboarding_benchmark
 from src.suitability_agent import BayesianSuitabilityAgent
