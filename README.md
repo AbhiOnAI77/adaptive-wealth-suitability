@@ -24,14 +24,14 @@ This project solves both problems with a transparent, zero-ML-framework quantita
 * **Bundled Real Market Data (`data/etf_weekly_market.csv`):** 417 weekly adjusted-close returns (`2018-01-08` to `2025-12-29`) fetched via `yfinance` for `VTI` (US Equity), `VXUS` (Intl Equity), `BND` (Taxable Core Bonds), `MUB` (Tax-Exempt Municipal Bonds), `BIL` (T-Bills/Cash), and `^VIX` (CBOE Volatility Index). Runtime is **100% offline (<10 seconds)**.
 * **10 Investable Model Portfolios:** 5 standard wealth risk tiers (`20/80` Capital Preservation through `90/10` Aggressive Equity) × 2 fixed-income tax wrappers (`BND` taxable vs. `MUB` municipal tax-exempt).
 * **Latent Mandate Space ($|\Theta| = 20$):**
-  * **Risk Aversion** $\gamma \in \{12.0, 7.5, 4.5, 2.5, 1.3\}$ (CRRA / Mean-Variance utility)
-  * **Tax Sensitivity** $\tau \in \{\text{Low } 15\%, \text{High } 37\%\}$ (drives `BND` vs. `MUB` after-tax coupon drag)
-  * **Liquidity Horizon** $h \in \{\text{Long } 10\text{y}+, \text{Short } <3\text{y}\}$ (short horizon enforces a FINRA Reg BI cap on max suitable equity risk)
+  * **Risk Aversion** $`\gamma \in \{12.0, 7.5, 4.5, 2.5, 1.3\}`$ (CRRA / Mean-Variance utility)
+  * **Tax Sensitivity** $`\tau \in \{\text{Low } 15\%, \text{High } 37\%\}`$ (drives `BND` vs. `MUB` after-tax coupon drag)
+  * **Liquidity Horizon** $`h \in \{\text{Long } 10\text{y}+, \text{Short } <3\text{y}\}`$ (short horizon enforces a FINRA Reg BI cap on max suitable equity risk)
 * **Asymmetric Loss Matrix $L(a, \theta)$ (bps/yr):** Combines Certainty-Equivalent after-tax utility regret, realized historical drawdown cap excess, tax-wrapper mismatch, and an asymmetric **+280 bps FINRA Reg BI suitability breach penalty**.
 
 ### 2. Exact Bayesian Active Learning & POMDP Stopping (`src/suitability_agent.py`, `src/onboarding_pomdp.py`)
 * Computes exact **Expected Information Gain (EIG)** and **Expected Value of Sample Information (EVSI)** in basis points across all 25 candidate onboarding questions via vectorized Bayes' rule.
-* **Optimal Stopping Rule:** Continues asking iff $\max_q \text{EVSI}(q; b_t) > c_{\text{drop}}$ (expected AUM fee loss from one additional question's drop-off hazard) or posterior Reg BI breach probability exceeds the **5% compliance ceiling**. Prospects still above the 5% risk cap at the 12-question ceiling are safely **escalated to a human wealth advisor**.
+* **Optimal Stopping Rule:** Continues asking iff $`\max_q \text{EVSI}(q; b_t) > c_{\text{drop}}`$ (expected AUM fee loss from one additional question's drop-off hazard) or posterior Reg BI breach probability exceeds the **5% compliance ceiling**. Prospects still above the 5% risk cap at the 12-question ceiling are safely **escalated to a human wealth advisor**.
 * Benchmarks **Thompson Sampling POMDP** alongside exact **Bayesian EIG + POMDP**, **Random 8-Q**, and **Static 25-Q** on a paired cohort of 1,000 simulated clients across 4 archetypes (`Retiree Income`, `Young Accumulator`, `HNW Tax-Sensitive`, `Founder Liquidity`).
 
 ### 3. Paired Memory Showdown & Page's LLR-CUSUM Drift Detection (`src/memory.py`, `src/metrics.py`)
@@ -40,7 +40,7 @@ Across all 417 real market weeks (with behavioral risk-aversion shifts anchored 
 | Architecture | Mechanism | Strengths & Failure Modes |
 | :--- | :--- | :--- |
 | **Static IPS (Frequency)** | Equal-weight pooling + strong initial IPS anchor | Ultra-stable pre-crash (29.7 bps), catastrophic post-crash stale-memory Reg BI breaches (78.9%). |
-| **Recency (Exp Decay)** | Exponential decay $w_i = e^{-\lambda \cdot \text{age}_i}$ | Fast shock adaptation (3.17% post-shock breach), noisy during calm markets (86.2 bps pre-shock). |
+| **Recency (Exp Decay)** | Exponential decay $`w_i = e^{-\lambda \cdot \text{age}_i}`$ | Fast shock adaptation (3.17% post-shock breach), noisy during calm markets (86.2 bps pre-shock). |
 | **Hybrid (ACT-R)** | Power-law decay + retrieval frequency bonus (Anderson 1983) | Balanced stability, slower to shed 4-year bull-market history during back-to-back 2020/2022 shocks. |
 | **CUSUM-Gated Bayesian** | Page's Log-Likelihood-Ratio CUSUM testing $H_1$ (conservative drift) vs. $H_0$ (documented IPS) $\rightarrow$ 4-Q EIG IPS micro-check-in | **Best overall regret (70.7 bps)**; stable in calm markets (62.1 bps), catches regime shifts cleanly, and logs auditable compliance drift events. |
 
@@ -50,12 +50,12 @@ Across all 417 real market weeks (with behavioral risk-aversion shifts anchored 
 
 ### Phase 1: CFO Onboarding Unit Economics (`N = 1,000` Paired Clients, Scaled to 10,000 Prospects)
 
-| Policy | Mean Questions | Conversion Rate | Mean SRR (bits/Q) | Reg BI Breach Rate | Utility Regret (bps) | Advisor Escalation | Funded AUM / 10k | Net Expected Value / 10k |
+| Policy | Mean Qs | Conv. Rate | Mean SRR (bits/Q) | Reg BI Breach | Regret (bps) | Escalation | Funded AUM / 10k | Net Value / 10k |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Static 25-Q Survey (Baseline) | 15.56 | 29.9% | 0.125 | 5.35% | 77.5 | 0.0% | \$2,245.4M | \$60.71M |
-| Random 8-Q Short Survey | 6.92 | 71.6% | 0.208 | 20.25% | 193.8 | 0.0% | \$5,835.9M | \$151.06M |
-| Thompson Sampling POMDP | 6.41 | 71.7% | **0.337** | 4.18% | 71.4 | 23.4% | \$5,607.2M | **\$151.95M** |
-| **Bayesian EIG + POMDP Stopping** | **6.53** | **71.6%** | 0.332 | **3.91%** | **69.9** | 25.1% | \$5,600.1M | \$151.86M |
+| Static 25-Q (Baseline) | 15.56 | 29.9% | 0.125 | 5.35% | 77.5 | 0.0% | \$2,245.4M | \$60.71M |
+| Random 8-Q | 6.92 | 71.6% | 0.208 | 20.25% | 193.8 | 0.0% | \$5,835.9M | \$151.06M |
+| Thompson POMDP | 6.41 | 71.7% | **0.337** | 4.18% | 71.4 | 23.4% | \$5,607.2M | **\$151.95M** |
+| **Bayesian EIG + POMDP** | **6.53** | **71.6%** | 0.332 | **3.91%** | **69.9** | 25.1% | \$5,600.1M | \$151.86M |
 
 ![Onboarding Funnel Showdown](figures/fig1_onboarding_funnel.png)
 
