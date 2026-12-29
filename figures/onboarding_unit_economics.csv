@@ -1,0 +1,5 @@
+Policy,Mean Questions,Conversion Rate (%),Mean SRR (bits/Q),Reg BI Breach Rate (%),Utility Regret (bps),Advisor Escalation (%),Funded AUM / 10k ($M),Net Expected Value / 10k ($M)
+Static 25-Q Survey (Baseline),15.56,29.9,0.125,5.35,77.5,0.0,2245.4,60.71
+Random 8-Q Short Survey,6.92,71.6,0.208,20.25,193.8,0.0,5835.9,151.06
+Thompson Sampling POMDP,6.41,71.7,0.337,4.18,71.4,23.4,5607.2,151.95
+Bayesian EIG + POMDP Stopping,6.53,71.6,0.332,3.91,69.9,25.1,5600.1,151.86

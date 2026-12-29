@@ -1,0 +1,5 @@
+Memory Architecture,Pre-Shock Regret (bps),Post-2020 Regret (bps),Post-2022 Regret (bps),Full-Period Regret (bps),Post-Shock Breach Rate (%),Overall Breach Rate (%),Mean Drift Alerts / Client
+Static IPS (Frequency),29.7,537.0,783.9,516.3,78.91,57.9,0.0
+Recency (Exp Decay),86.2,108.6,93.5,95.6,3.17,3.05,0.0
+Hybrid (ACT-R),70.5,108.4,195.9,138.8,16.44,12.4,0.0
+CUSUM-Gated Bayesian,62.1,94.8,61.6,70.7,5.39,4.67,2.6
